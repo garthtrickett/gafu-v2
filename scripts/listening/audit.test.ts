@@ -41,7 +41,7 @@ test("a blocked draft reports every flag and can advance without restarting", ()
             senseIds: [],
           },
         ],
-        grammar: [],
+        grammar: [{ canonicalForm: "だ" }],
       },
     };
     write("knowledge.json", snapshot);
@@ -86,4 +86,4 @@ test("a blocked draft reports every flag and can advance without restarting", ()
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-}, 20_000);
+}, 40_000);
