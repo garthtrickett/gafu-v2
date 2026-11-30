@@ -20,5 +20,11 @@
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true
   },
-  "include": ["src", "tests", "vite.config.ts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "tests",
+    "scripts/listening",
+    "vite.config.ts",
+    "playwright.config.ts"
+  ]
 }

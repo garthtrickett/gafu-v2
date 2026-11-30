@@ -36,6 +36,10 @@ learned-language constraint, scene writing, exact-script audits, resumable speec
 audio checks, and verified phone delivery. These playlists introduce no planned
 new vocabulary or grammar.
 
+Use the maintained audit and review commands in the guide for new playlists.
+Audit findings are a revision queue. Work through them and keep the run moving
+to the requested duration, using the saved script and decisions between batches.
+
 For adaptations of real podcast conversations to the learner's known bank, read
 [`docs/known-bank-podcast-dialogues.md`](docs/known-bank-podcast-dialogues.md).
 Preserve source sentence patterns where supported, audit every substitution,
