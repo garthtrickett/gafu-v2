@@ -43,8 +43,10 @@ ordered list of Japanese turns with separate speaker labels. Yuki and Shide are
 the established pair; keep their identities and voices consistent within a
 playlist.
 
-- Start with about eight scenes. Check a small pilot before writing a whole
-  hour; then work in manageable batches and validate each batch.
+- Start with about eight scenes. Use the pilot to check the language and pace,
+  then carry the same draft forward in batches. A request for a full hour
+  authorizes continuing past the pilot. Keep the approved scenes and add
+  new ones until the measured running time reaches the request.
 - Give roughly 30–50 words of plain English context: who is there, where they
   are, what has just happened, and what they are trying to do. Adjust the length
   to the scene. Do not read an English translation of every upcoming line.
@@ -79,13 +81,27 @@ unknown word or construction, rewrite it. Keep the Japanese natural and short.
 
 ## 3. Audit the exact Japanese before paying for speech
 
-Run every turn through the repository's Japanese analyzer and vocabulary and
-grammar checks. Relevant building blocks include
-[`createKuromojiAnalyzer`](../src/analysis/kuromoji-analyzer.ts),
-[`classifyKnownVocabulary`](../src/analysis/known-vocabulary.ts), and the
-[`declaredGrammarDetector`](../src/learning-material/declared-grammar.ts).
-Follow Gafu's knowledge-matching policy when adapting the snapshot for a checker;
-do not discard identity or sense information simply to obtain a pass.
+Use the maintained commands from the Gafu checkout. The private session
+directory needs `scenes.json` with `scenes[].id` and
+`scenes[].lines[]` containing `speaker` and `japanese`, and `knowledge.json`
+with `fetchedAt`, `installation`, and the Gafu knowledge response in `data`.
+
+```sh
+bun scripts/listening/audit.ts "$session_dir"
+python3 -B scripts/listening/review.py "$session_dir"
+```
+
+The scanner writes the full token and grammar evidence in `audit.json`.
+The reviewer records proven matches and lists every remaining flag in
+`review-queue.json`. Exit 2 from review means the queue needs revision. Open
+the queue, fix a group of lines, then rerun both commands. A successful scanner
+run means it produced a report. Review must also pass before speech.
+
+Keep the same session directory and stable scene IDs as you append and revise
+batches. Write against the actual snapshot, looking up a scene's key nouns
+and verbs before drafting. Choose a different situation when several of its
+essential words are absent. Keep earlier approved scenes in the draft while
+working on the flagged lines and adding the next group of scenes.
 
 Keep a private report keyed by scene/turn ID with the exact Japanese checked,
 token analysis, raw vocabulary/grammar flags, and any specific review decisions.
@@ -102,13 +118,29 @@ For each flag:
    and known entry. Rephrase where practical; otherwise record a narrow,
    evidence-backed explanation. Preserve the original flag.
 
+For cases requiring a contextual choice, keep reviewed decisions in
+`review-decisions.json` in the session directory. Copy the exact
+`lineId`, `japanese`, `kind`, and `flag` from the queue and add a `reason`
+and `evidence` supported by
+[`dialogue_review.py`](../scripts/listening/dialogue_review.py). For example,
+an exact `〜ている` span can use `{"matchedKnownGrammar":"〜ている (状態)"}`
+after verifying that the sentence expresses a state and that entry is in the
+snapshot. The reviewer reports stale decisions and rechecks the rest against
+the new audit. If a flag has no supported proof, rewrite the line. Keep
+decisions as session data so they survive reruns of the scanner.
+
 Do not mark an unknown item known, weaken a validator, or add a blanket exception
 to make a script pass. Read the English and Japanese together to catch meanings,
 speaker turns, and scene details that disagree despite a clean lexical check.
 
 After merging batches or editing any line, rerun the audit on the complete final
-script. Speech generation must refuse unresolved flags and require an exact
-ID/text match between the audit and the script it is about to speak.
+script. Before launching the audio renderer, run
+`python3 -B scripts/listening/review.py "$session_dir" --verify`. This checks
+the exact script and snapshot bytes, turn order, and complete reviewed
+decisions in the current audit. The renderer must keep its own preflight
+check. When reusing a historical Google renderer, use the maintained reviewer
+for producing the audit, then use the renderer's existing
+`validate_reviewed_audit` check when generating and assembling audio.
 
 ## 4. Generate resumable audio
 
@@ -168,8 +200,8 @@ uncompressed audio in memory.
 
 Keep scripts containing credentials out of the workflow entirely. Keep private
 learner knowledge, authored scripts, audits, PCM clips, and generated audio in
-the appropriate data/output home outside Git. This guide is a procedure, not a
-claim that the historical per-playlist scripts are a maintained repository CLI.
+the appropriate data/output home outside Git. The repository maintains the
+audit and review commands. Historical per-playlist audio renderers are separate.
 After a checkout move, create and validate a successor with current source paths
 before reusing an old launcher; preserve frozen historical evidence.
 
